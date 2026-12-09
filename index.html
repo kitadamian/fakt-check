@@ -1,0 +1,650 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f7fb">
+  <meta name="description" content="FAKT / CHECK — sprawdzaj źródła, porównuj artykuły i ucz się rozpoznawać dezinformację.">
+  <title>FAKT / CHECK — Sprawdź, zanim uwierzysz</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f3f6fb;
+      --surface: #ffffff;
+      --surface-2: #edf2fb;
+      --text: #15243b;
+      --muted: #596a82;
+      --line: #dce4ef;
+      --primary: #2457dc;
+      --primary-hover: #1948c4;
+      --primary-soft: #e8efff;
+      --teal: #087f75;
+      --teal-soft: #e4f6f2;
+      --warning: #8a5700;
+      --warning-soft: #fff3d8;
+      --danger: #a12e38;
+      --danger-soft: #ffeaec;
+      --shadow: 0 16px 42px rgba(24, 45, 80, .08);
+      --radius: 20px;
+      --font-scale: 1;
+    }
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #0c1422;
+      --surface: #131f31;
+      --surface-2: #1b2a40;
+      --text: #edf3ff;
+      --muted: #b0bfd4;
+      --line: #2b3b53;
+      --primary: #89aaff;
+      --primary-hover: #a8beff;
+      --primary-soft: #1b2e55;
+      --teal: #72d6c9;
+      --teal-soft: #173a39;
+      --warning: #ffd27b;
+      --warning-soft: #43351e;
+      --danger: #ff9aa2;
+      --danger-soft: #46242d;
+      --shadow: 0 18px 44px rgba(0, 0, 0, .24);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 92px; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-size: calc(16px * var(--font-scale));
+      line-height: 1.65;
+      transition: background .2s ease, color .2s ease;
+    }
+    body.large-text { --font-scale: 1.12; }
+    body.xlarge-text { --font-scale: 1.24; }
+    a { color: var(--primary); text-underline-offset: 3px; }
+    a:hover { color: var(--primary-hover); }
+    button, input, textarea, select { font: inherit; }
+    button, a { touch-action: manipulation; }
+    button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible {
+      outline: 3px solid var(--teal); outline-offset: 3px;
+    }
+    .skip-link { position: absolute; left: 12px; top: -60px; z-index: 99; background: var(--surface); padding: 10px 14px; border-radius: 10px; }
+    .skip-link:focus { top: 12px; }
+    .container { width: min(1160px, calc(100% - 40px)); margin-inline: auto; }
+    .site-header {
+      position: sticky; top: 0; z-index: 20; background: color-mix(in srgb, var(--surface) 92%, transparent);
+      border-bottom: 1px solid var(--line); backdrop-filter: blur(14px);
+    }
+    .header-inner { min-height: 76px; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+    .brand { display: inline-flex; gap: 11px; align-items: center; text-decoration: none; color: var(--text); font-weight: 850; letter-spacing: -.04em; font-size: 1.2rem; white-space: nowrap; }
+    .brand-mark { width: 38px; height: 38px; display: grid; place-items: center; background: var(--primary); color: #fff; border-radius: 12px; font-size: .82rem; letter-spacing: -.06em; box-shadow: 0 6px 16px rgba(36,87,220,.25); }
+    .brand span:last-child em { color: var(--primary); font-style: normal; }
+    nav { display: flex; gap: 23px; align-items: center; }
+    nav a { color: var(--muted); text-decoration: none; font-size: .92rem; font-weight: 650; }
+    nav a:hover { color: var(--primary); }
+    .header-tools { display: flex; align-items: center; gap: 8px; }
+    .icon-button, .tool-button { border: 1px solid var(--line); background: var(--surface); color: var(--text); border-radius: 11px; min-height: 42px; padding: 8px 11px; cursor: pointer; font-weight: 700; }
+    .icon-button { min-width: 42px; font-size: 1.05rem; }
+    .tool-button:hover, .icon-button:hover { border-color: var(--primary); }
+    .menu-toggle { display: none; }
+    .hero { padding: 76px 0 50px; }
+    .hero-grid { display: grid; grid-template-columns: 1.4fr .8fr; gap: 36px; align-items: center; }
+    .eyebrow { display: inline-flex; align-items: center; gap: 8px; color: var(--teal); font-weight: 800; font-size: .82rem; text-transform: uppercase; letter-spacing: .12em; }
+    .eyebrow::before { content: ""; width: 22px; height: 2px; background: currentColor; }
+    h1 { font-size: clamp(2.6rem, 5vw, 4.7rem); line-height: 1.04; letter-spacing: -.065em; margin: 16px 0 20px; max-width: 760px; }
+    h1 .accent { color: var(--primary); }
+    .hero-copy { color: var(--muted); font-size: 1.16rem; max-width: 690px; margin: 0 0 27px; }
+    .hero-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+    .button { display: inline-flex; align-items: center; justify-content: center; gap: 9px; border: 1px solid transparent; border-radius: 12px; padding: 12px 18px; min-height: 48px; font-weight: 800; text-decoration: none; cursor: pointer; transition: transform .15s ease, background .15s ease; }
+    .button:hover { transform: translateY(-1px); }
+    .button-primary { background: var(--primary); color: #fff; }
+    .button-primary:hover { background: var(--primary-hover); color: #fff; }
+    [data-theme="dark"] .button-primary { color: #0c1422; }
+    [data-theme="dark"] .button-primary:hover { color: #0c1422; }
+    [data-theme="dark"] .brand-mark { color: #0c1422; }
+    .button-secondary { background: var(--surface); border-color: var(--line); color: var(--text); }
+    .button-secondary:hover { border-color: var(--primary); color: var(--primary); }
+    .hero-note { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 25px; box-shadow: var(--shadow); }
+    .hero-note-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; gap: 12px; }
+    .hero-note h2 { font-size: 1.15rem; margin: 0; letter-spacing: -.02em; }
+    .pill { font-size: .75rem; border-radius: 999px; padding: 5px 10px; color: var(--teal); background: var(--teal-soft); font-weight: 800; white-space: nowrap; }
+    .principle-list { display: grid; gap: 15px; }
+    .principle { display: flex; align-items: flex-start; gap: 12px; }
+    .principle-icon { width: 31px; height: 31px; border-radius: 10px; background: var(--primary-soft); color: var(--primary); display: grid; place-items: center; flex: 0 0 auto; font-weight: 900; }
+    .principle strong { display: block; font-size: .96rem; }
+    .principle span:last-child { color: var(--muted); font-size: .88rem; line-height: 1.5; }
+    .section { padding: 44px 0; }
+    .section-heading { display: flex; justify-content: space-between; align-items: end; gap: 25px; margin-bottom: 23px; }
+    .section-heading h2 { font-size: clamp(1.75rem, 3vw, 2.45rem); letter-spacing: -.045em; line-height: 1.15; margin: 7px 0 0; }
+    .section-heading p { max-width: 540px; margin: 0; color: var(--muted); }
+    .panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
+    .checker-panel { padding: 28px; }
+    .field-label { display: block; font-weight: 800; margin: 0 0 8px; }
+    .field-help { color: var(--muted); font-size: .88rem; margin: -2px 0 10px; }
+    textarea, input, select { width: 100%; color: var(--text); background: var(--bg); border: 1px solid var(--line); border-radius: 11px; padding: 12px 14px; }
+    textarea { min-height: 118px; resize: vertical; }
+    input { min-height: 47px; }
+    textarea::placeholder, input::placeholder { color: var(--muted); opacity: .8; }
+    .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; }
+    .topic-searches { display: flex; gap: 9px; flex-wrap: wrap; margin-top: 16px; }
+    .topic-chip { background: var(--surface-2); border: 1px solid var(--line); color: var(--text); padding: 8px 12px; border-radius: 999px; cursor: pointer; font-size: .86rem; font-weight: 700; }
+    .topic-chip:hover { border-color: var(--primary); color: var(--primary); }
+    .form-actions { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-top: 17px; }
+    .microcopy { font-size: .82rem; color: var(--muted); }
+    .result-box { border: 1px solid var(--line); border-radius: 15px; padding: 20px; margin-top: 22px; background: var(--surface-2); }
+    .result-box[hidden] { display: none; }
+    .result-status { display: flex; align-items: center; gap: 10px; font-weight: 850; font-size: 1.08rem; margin-bottom: 8px; }
+    .status-dot { width: 12px; height: 12px; border-radius: 50%; background: #d89c32; box-shadow: 0 0 0 5px color-mix(in srgb, #d89c32 17%, transparent); }
+    .result-box p { margin: 7px 0; color: var(--muted); }
+    .search-actions { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 15px; }
+    .search-actions a { display: inline-flex; align-items: center; border-radius: 9px; padding: 9px 12px; background: var(--surface); border: 1px solid var(--line); text-decoration: none; font-size: .88rem; font-weight: 750; }
+    .search-actions a:hover { border-color: var(--primary); }
+    .compare-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    .article-card { padding: 23px; }
+    .article-card-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 17px; }
+    .article-card h3 { margin: 0; font-size: 1.12rem; }
+    .article-tag { font-size: .74rem; background: var(--primary-soft); color: var(--primary); padding: 4px 9px; border-radius: 999px; font-weight: 850; }
+    .article-card .field { margin-bottom: 13px; }
+    .article-card textarea { min-height: 150px; }
+    .compare-footer { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; margin-top: 19px; }
+    .compare-result { padding: 24px; margin-top: 22px; }
+    .compare-result[hidden] { display: none; }
+    .compare-result h3 { margin: 0 0 14px; font-size: 1.28rem; }
+    .metric-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 11px; margin: 16px 0; }
+    .metric { background: var(--surface-2); padding: 15px; border-radius: 13px; }
+    .metric-value { display: block; font-size: 1.65rem; line-height: 1.2; font-weight: 900; letter-spacing: -.05em; }
+    .metric-label { display: block; color: var(--muted); font-size: .82rem; margin-top: 5px; }
+    .findings { display: grid; gap: 9px; margin-top: 14px; }
+    .finding { display: flex; align-items: flex-start; gap: 10px; padding: 11px 13px; border-radius: 11px; background: var(--surface-2); }
+    .finding-icon { font-weight: 900; color: var(--teal); }
+    .finding.warning .finding-icon { color: var(--warning); }
+    .finding span:last-child { color: var(--muted); font-size: .91rem; }
+    .disclaimer { border-left: 4px solid var(--warning); background: var(--warning-soft); color: var(--text); padding: 13px 15px; border-radius: 0 11px 11px 0; margin-top: 17px; font-size: .9rem; }
+    .source-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 15px; }
+    .source-card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 20px; display: flex; flex-direction: column; min-height: 222px; }
+    .source-type { color: var(--teal); text-transform: uppercase; letter-spacing: .09em; font-size: .72rem; font-weight: 900; }
+    .source-card h3 { font-size: 1.07rem; margin: 8px 0 7px; }
+    .source-card p { color: var(--muted); font-size: .9rem; margin: 0 0 15px; flex: 1; }
+    .source-card a { font-weight: 800; font-size: .9rem; text-decoration: none; }
+    .source-card a:hover { text-decoration: underline; }
+    .source-note { margin-top: 16px; padding: 16px 18px; background: var(--primary-soft); border-radius: 13px; color: var(--text); font-size: .9rem; }
+    .education-grid { display: grid; grid-template-columns: .85fr 1.15fr; gap: 20px; align-items: stretch; }
+    .education-aside { padding: 26px; background: var(--primary); border-radius: var(--radius); color: #fff; }
+    .education-aside .eyebrow { color: #dce7ff; }
+    .education-aside h3 { font-size: 1.8rem; line-height: 1.15; letter-spacing: -.04em; margin: 14px 0; }
+    .education-aside p { color: rgba(255,255,255,.86); margin: 0; }
+    .steps { padding: 24px; }
+    .step { display: grid; grid-template-columns: 38px 1fr; gap: 14px; padding: 10px 0 15px; border-bottom: 1px solid var(--line); }
+    .step:last-child { border-bottom: 0; padding-bottom: 0; }
+    .step-number { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 10px; background: var(--teal-soft); color: var(--teal); font-weight: 900; }
+    .step strong { display: block; }
+    .step p { color: var(--muted); font-size: .91rem; margin: 3px 0 0; }
+    .safety-strip { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 22px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 23px 26px; margin-top: 22px; }
+    .safety-strip h3 { margin: 0 0 5px; font-size: 1.1rem; }
+    .safety-strip p { margin: 0; color: var(--muted); font-size: .9rem; }
+    .author-card { display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 25px 27px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+    .author-card h3 { margin: 3px 0; font-size: 1.23rem; }
+    .author-card p { margin: 0; color: var(--muted); font-size: .9rem; }
+    .author-link { display: inline-flex; align-items: center; gap: 8px; padding: 11px 15px; border-radius: 11px; background: var(--primary-soft); color: var(--primary); text-decoration: none; font-weight: 850; white-space: nowrap; }
+    footer { border-top: 1px solid var(--line); padding: 26px 0 36px; margin-top: 28px; }
+    .footer-inner { display: flex; align-items: flex-start; justify-content: space-between; gap: 22px; }
+    .footer-copy { max-width: 750px; color: var(--muted); font-size: .82rem; }
+    .footer-copy p { margin: 5px 0; }
+    .footer-links { display: flex; gap: 15px; flex-wrap: wrap; font-size: .85rem; }
+    .footer-links a { font-weight: 750; }
+    .toast { position: fixed; bottom: 20px; left: 50%; transform: translate(-50%, 20px); opacity: 0; pointer-events: none; background: var(--text); color: var(--surface); padding: 11px 16px; border-radius: 10px; z-index: 50; transition: .2s ease; box-shadow: var(--shadow); }
+    .toast.visible { opacity: 1; transform: translate(-50%, 0); }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+    @media (max-width: 920px) {
+      nav { gap: 13px; }
+      nav a { font-size: .84rem; }
+      .hero-grid { grid-template-columns: 1fr .85fr; gap: 20px; }
+      .source-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 740px) {
+      .container { width: min(100% - 28px, 600px); }
+      .header-inner { min-height: 68px; }
+      .menu-toggle { display: inline-flex; }
+      nav { display: none; position: absolute; top: 68px; left: 0; right: 0; padding: 14px 20px 19px; background: var(--surface); border-bottom: 1px solid var(--line); flex-direction: column; align-items: flex-start; gap: 12px; }
+      nav.open { display: flex; }
+      nav a { font-size: 1rem; }
+      .header-tools .tool-button { display: none; }
+      .hero { padding: 50px 0 30px; }
+      .hero-grid, .education-grid { grid-template-columns: 1fr; }
+      .hero-note { padding: 21px; }
+      .section { padding: 31px 0; }
+      .section-heading { display: block; }
+      .section-heading p { margin-top: 10px; }
+      .checker-panel { padding: 19px; }
+      .compare-grid { grid-template-columns: 1fr; }
+      .article-card { padding: 19px; }
+      .field-row { grid-template-columns: 1fr; gap: 0; }
+      .metric-grid { grid-template-columns: 1fr 1fr; }
+      .source-grid { grid-template-columns: 1fr; }
+      .source-card { min-height: 0; }
+      .safety-strip { grid-template-columns: 1fr; }
+      .author-card, .footer-inner { flex-direction: column; align-items: flex-start; }
+    }
+    @media (max-width: 420px) {
+      .brand { font-size: 1.05rem; }
+      .brand-mark { width: 34px; height: 34px; }
+      .header-tools { gap: 5px; }
+      .icon-button { min-width: 38px; min-height: 38px; padding: 6px; }
+      h1 { font-size: 2.55rem; }
+      .hero-copy { font-size: 1.02rem; }
+      .metric-grid { grid-template-columns: 1fr 1fr; }
+      .compare-footer .button { width: 100%; }
+      .author-link { white-space: normal; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
+    }
+    @media print {
+      .site-header, .hero-actions, .form-actions, .topic-searches, .compare-footer, .author-link, footer { display: none !important; }
+      body { background: #fff; color: #111; }
+      .panel, .source-card { box-shadow: none; break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Przejdź do treści</a>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#top" aria-label="FAKT CHECK — strona główna">
+        <span class="brand-mark">F/C</span><span>FAKT <em>/ CHECK</em></span>
+      </a>
+      <nav id="mainNav" aria-label="Menu główne">
+        <a href="#weryfikator">Sprawdź informację</a>
+        <a href="#porownaj">Porównaj artykuły</a>
+        <a href="#zrodla">Źródła</a>
+        <a href="#edukacja">Nauka</a>
+      </nav>
+      <div class="header-tools">
+        <button class="tool-button" id="fontButton" type="button" title="Zwiększ rozmiar tekstu">A+ Tekst</button>
+        <button class="icon-button" id="themeButton" type="button" aria-label="Włącz tryb ciemny" title="Zmień motyw">☾</button>
+        <button class="icon-button menu-toggle" id="menuButton" type="button" aria-label="Otwórz menu" aria-expanded="false">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero" id="top">
+      <div class="container hero-grid">
+        <div>
+          <span class="eyebrow">Świadome korzystanie z informacji</span>
+          <h1>Nie wierz na słowo.<br><span class="accent">Sprawdź.</span></h1>
+          <p class="hero-copy">W świecie szybkich wiadomości zatrzymaj się na chwilę. Sprawdź źródło, porównaj publikacje i zobacz, co naprawdę potwierdzają dostępne dowody.</p>
+          <div class="hero-actions">
+            <a class="button button-primary" href="#weryfikator">Sprawdź informację <span aria-hidden="true">→</span></a>
+            <a class="button button-secondary" href="#porownaj">Porównaj dwa artykuły</a>
+          </div>
+        </div>
+        <aside class="hero-note" aria-label="Trzy najważniejsze zasady">
+          <div class="hero-note-top"><h2>Trzy zasady na start</h2><span class="pill">Zawsze aktualne</span></div>
+          <div class="principle-list">
+            <div class="principle"><span class="principle-icon">1</span><span><strong>Sprawdź autora i adres</strong><span>Upewnij się, kto publikuje wiadomość i czy strona jest autentyczna.</span></span></div>
+            <div class="principle"><span class="principle-icon">2</span><span><strong>Sprawdź datę i kontekst</strong><span>Stare zdjęcie lub informacja może być przedstawiana jako nowa.</span></span></div>
+            <div class="principle"><span class="principle-icon">3</span><span><strong>Poszukaj potwierdzenia</strong><span>Porównaj niezależne relacje i dotrzyj do źródła pierwotnego.</span></span></div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="section" id="weryfikator">
+      <div class="container">
+        <div class="section-heading">
+          <div><span class="eyebrow">Krok 01 · Weryfikacja</span><h2>Co chcesz sprawdzić?</h2></div>
+          <p>Wpisz twierdzenie, nagłówek lub fragment wiadomości. Otworzymy wyszukiwanie w sieci oraz w wybranych źródłach instytucjonalnych.</p>
+        </div>
+        <div class="panel checker-panel">
+          <form id="claimForm">
+            <label class="field-label" for="claimInput">Treść informacji lub konkretne twierdzenie</label>
+            <p class="field-help">Najlepiej wpisz jedno konkretne zdanie, które można sprawdzić.</p>
+            <textarea id="claimInput" maxlength="1200" placeholder="Np. „Od przyszłego miesiąca zmieniają się zasady...”" required></textarea>
+            <div class="topic-searches" aria-label="Wskazówki dotyczące rodzaju informacji">
+              <button class="topic-chip" type="button" data-topic="statystyki">📊 Statystyki i dane</button>
+              <button class="topic-chip" type="button" data-topic="prawo">⚖️ Prawo i przepisy</button>
+              <button class="topic-chip" type="button" data-topic="zdrowie">♥ Zdrowie</button>
+              <button class="topic-chip" type="button" data-topic="bezpieczeństwo">🛡 Bezpieczeństwo</button>
+            </div>
+            <div class="form-actions">
+              <button class="button button-primary" type="submit">Przygotuj wyszukiwanie <span aria-hidden="true">→</span></button>
+              <span class="microcopy">Nie zapisujemy wpisanej treści na serwerze.</span>
+            </div>
+          </form>
+          <div class="result-box" id="claimResult" role="status" aria-live="polite" hidden>
+            <div class="result-status"><span class="status-dot"></span><span>To wymaga sprawdzenia — nie wydajemy automatycznego werdyktu.</span></div>
+            <p id="claimFeedback">Poniższe odnośniki pomogą dotrzeć do publikacji i źródeł pierwotnych. Wyniki wyszukiwania trzeba samodzielnie ocenić.</p>
+            <div class="search-actions" id="claimSearchLinks"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="porownaj">
+      <div class="container">
+        <div class="section-heading">
+          <div><span class="eyebrow">Krok 02 · Porównanie</span><h2>Czy artykuły mówią to samo?</h2></div>
+          <p>Wklej tytuły i fragmenty dwóch publikacji. Porównywarka pokaże podobieństwo tekstów oraz różnice w podstawowych metadanych.</p>
+        </div>
+        <form id="compareForm">
+          <div class="compare-grid">
+            <article class="panel article-card">
+              <div class="article-card-head"><h3>Artykuł A</h3><span class="article-tag">Pierwsza publikacja</span></div>
+              <div class="field"><label class="field-label" for="urlA">Link do artykułu</label><input id="urlA" type="url" placeholder="https://przyklad.pl/wiadomosc" inputmode="url"></div>
+              <div class="field"><label class="field-label" for="titleA">Tytuł</label><input id="titleA" type="text" placeholder="Wpisz tytuł artykułu"></div>
+              <div class="field-row">
+                <div class="field"><label class="field-label" for="dateA">Data publikacji</label><input id="dateA" type="date"></div>
+                <div class="field"><label class="field-label" for="authorA">Autor / redakcja</label><input id="authorA" type="text" placeholder="Np. Jan Kowalski"></div>
+              </div>
+              <div class="field"><label class="field-label" for="textA">Treść lub najważniejszy fragment</label><textarea id="textA" placeholder="Wklej fragment tekstu (najlepiej 2–5 akapitów)..."></textarea></div>
+            </article>
+            <article class="panel article-card">
+              <div class="article-card-head"><h3>Artykuł B</h3><span class="article-tag">Druga publikacja</span></div>
+              <div class="field"><label class="field-label" for="urlB">Link do artykułu</label><input id="urlB" type="url" placeholder="https://inny-portal.pl/wiadomosc" inputmode="url"></div>
+              <div class="field"><label class="field-label" for="titleB">Tytuł</label><input id="titleB" type="text" placeholder="Wpisz tytuł artykułu"></div>
+              <div class="field-row">
+                <div class="field"><label class="field-label" for="dateB">Data publikacji</label><input id="dateB" type="date"></div>
+                <div class="field"><label class="field-label" for="authorB">Autor / redakcja</label><input id="authorB" type="text" placeholder="Np. Redakcja"></div>
+              </div>
+              <div class="field"><label class="field-label" for="textB">Treść lub najważniejszy fragment</label><textarea id="textB" placeholder="Wklej fragment tekstu (najlepiej 2–5 akapitów)..."></textarea></div>
+            </article>
+          </div>
+          <div class="compare-footer">
+            <span class="microcopy">Wskazówka: porównuj podobne fragmenty, a nie sam nagłówek z całym artykułem.</span>
+            <button class="button button-primary" type="submit">Porównaj publikacje <span aria-hidden="true">→</span></button>
+          </div>
+        </form>
+        <div class="panel compare-result" id="compareResult" role="status" aria-live="polite" hidden>
+          <h3>Wynik porównania</h3>
+          <p class="microcopy" id="comparisonIntro">Analiza pokazuje podobieństwo tekstów i metadane. Nie rozstrzyga prawdziwości informacji.</p>
+          <div class="metric-grid" id="comparisonMetrics"></div>
+          <div class="findings" id="comparisonFindings"></div>
+          <div class="disclaimer"><strong>Ważne:</strong> podobieństwo tekstu nie jest dowodem prawdziwości ani plagiatu. Dwa portale mogą powielać jeden komunikat prasowy, a dwa różne teksty mogą opisywać to samo wydarzenie. Ocenę faktów trzeba oprzeć na dokumentach i niezależnych źródłach.</div>
+          <div class="form-actions"><button class="button button-secondary" id="copySummary" type="button">Kopiuj podsumowanie</button></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="zrodla">
+      <div class="container">
+        <div class="section-heading">
+          <div><span class="eyebrow">Krok 03 · Źródła</span><h2>Gdzie szukać potwierdzenia?</h2></div>
+          <p>Korzystaj ze źródeł odpowiednich do tematu. Oficjalna instytucja jest dobrym źródłem własnych komunikatów i danych, ale nie musi być jedynym źródłem oceny całej sprawy.</p>
+        </div>
+        <div class="source-grid">
+          <article class="source-card"><span class="source-type">Instytucja publiczna</span><h3>Portal Gov.pl</h3><p>Komunikaty ministerstw, urzędów i administracji publicznej. Sprawdzaj, która instytucja odpowiada za konkretny temat.</p><a href="https://www.gov.pl/" target="_blank" rel="noopener noreferrer">Otwórz Gov.pl ↗</a></article>
+          <article class="source-card"><span class="source-type">Badania i statystyka</span><h3>Główny Urząd Statystyczny</h3><p>Oficjalne statystyki, metodologie badań, publikacje i dane dotyczące Polski.</p><a href="https://stat.gov.pl/" target="_blank" rel="noopener noreferrer">Otwórz GUS ↗</a></article>
+          <article class="source-card"><span class="source-type">Dane europejskie</span><h3>Eurostat</h3><p>Porównywalne dane statystyczne państw Unii Europejskiej. Zwróć uwagę na definicje i okres badania.</p><a href="https://ec.europa.eu/eurostat" target="_blank" rel="noopener noreferrer">Otwórz Eurostat ↗</a></article>
+          <article class="source-card"><span class="source-type">Prawo</span><h3>EUR-Lex i ISAP</h3><p>EUR-Lex udostępnia prawo Unii Europejskiej, a ISAP polskie akty prawne. Sprawdzaj datę wejścia w życie i tekst ujednolicony.</p><a href="https://eur-lex.europa.eu/" target="_blank" rel="noopener noreferrer">EUR-Lex ↗</a> <a href="https://isap.sejm.gov.pl/" target="_blank" rel="noopener noreferrer">ISAP ↗</a></article>
+          <article class="source-card"><span class="source-type">Analiza i edukacja</span><h3>Ośrodek Analizy Dezinformacji NASK</h3><p>Materiały edukacyjne, analizy mechanizmów dezinformacji oraz formularz zgłaszania podejrzanych treści.</p><a href="https://www.nask.pl/instytut/dla-ciebie/dezinfo" target="_blank" rel="noopener noreferrer">Otwórz NASK ↗</a></article>
+          <article class="source-card"><span class="source-type">Niezależny fact-checking</span><h3>Demagog</h3><p>Weryfikacje twierdzeń i jawna metodologia. Sprawdź, jakie źródła wykorzystano i jak uzasadniono ocenę.</p><a href="https://demagog.org.pl/metodologia/" target="_blank" rel="noopener noreferrer">Poznaj metodologię ↗</a></article>
+          <article class="source-card"><span class="source-type">Zdrowie publiczne</span><h3>WHO i ECDC</h3><p>Informacje i opracowania zdrowotne na poziomie międzynarodowym i europejskim. W sprawach indywidualnych korzystaj też z porady medycznej.</p><a href="https://www.who.int/" target="_blank" rel="noopener noreferrer">WHO ↗</a> <a href="https://www.ecdc.europa.eu/" target="_blank" rel="noopener noreferrer">ECDC ↗</a></article>
+          <article class="source-card"><span class="source-type">Bezpieczeństwo cyfrowe</span><h3>CERT Polska</h3><p>Zgłaszanie phishingu, fałszywych stron i incydentów cyberbezpieczeństwa. CERT Polska nie jest zespołem do oceniania prawdziwości artykułów.</p><a href="https://cert.pl/" target="_blank" rel="noopener noreferrer">Otwórz CERT Polska ↗</a></article>
+          <article class="source-card"><span class="source-type">Wytyczne europejskie</span><h3>Komisja Europejska</h3><p>Praktyczne wskazówki, jak rozpoznawać wiarygodne źródła i treści w internecie.</p><a href="https://commission.europa.eu/digital-life/finding-information-you-can-trust_en" target="_blank" rel="noopener noreferrer">Jak znaleźć wiarygodne informacje ↗</a></article>
+        </div>
+        <div class="source-note"><strong>Nie istnieje jedna lista stron, które zawsze mówią prawdę.</strong> Nawet wiarygodne redakcje mogą popełniać błędy. Sprawdzaj konkretne twierdzenie, oryginalny dokument, datę, autora i kontekst. W miarę możliwości szukaj co najmniej dwóch niezależnych potwierdzeń — chyba że tylko jedno źródło pierwotne jest właściwe dla danego faktu.</div>
+      </div>
+    </section>
+
+    <section class="section" id="edukacja">
+      <div class="container">
+        <div class="section-heading">
+          <div><span class="eyebrow">Krok 04 · Edukacja</span><h2>Pięć minut, które mogą uchronić przed fake newsem</h2></div>
+          <p>Nie musisz być ekspertem od internetu. Wystarczy kilka prostych nawyków, które pomagają podejmować rozsądniejsze decyzje.</p>
+        </div>
+        <div class="education-grid">
+          <div class="education-aside"><span class="eyebrow">Zatrzymaj się</span><h3>Emocje to sygnał, żeby sprawdzić dwa razy.</h3><p>Wiadomość, która wywołuje strach, gniew lub poczucie sensacji, może zachęcać do szybkiego udostępnienia. Najpierw sprawdź, potem zdecyduj.</p></div>
+          <div class="panel steps">
+            <div class="step"><span class="step-number">1</span><div><strong>Źródło — kto to opublikował?</strong><p>Sprawdź adres strony, nazwę redakcji, autora i zakładkę „O nas”. Uważaj na domeny naśladujące znane portale.</p></div></div>
+            <div class="step"><span class="step-number">2</span><div><strong>Data — kiedy to się wydarzyło?</strong><p>Odróżnij datę publikacji od daty opisywanego zdarzenia. Wyszukaj, czy zdjęcie lub nagranie nie pochodzi z wcześniejszych lat.</p></div></div>
+            <div class="step"><span class="step-number">3</span><div><strong>Dowody — na czym oparto informację?</strong><p>Otwórz dokument, raport, badanie lub pełną wypowiedź. Sam zrzut ekranu albo anonimowy wpis nie wystarczą.</p></div></div>
+            <div class="step"><span class="step-number">4</span><div><strong>Potwierdzenie — kto jeszcze to sprawdził?</strong><p>Szukaj niezależnych publikacji. Wiele portali cytujących jeden komunikat to nadal jedno źródło pierwotne.</p></div></div>
+            <div class="step"><span class="step-number">5</span><div><strong>Decyzja — czy warto to udostępnić?</strong><p>Jeśli nie możesz potwierdzić informacji, nie przekazuj jej dalej. Możesz zgłosić podejrzaną treść odpowiedniej instytucji.</p></div></div>
+          </div>
+        </div>
+        <div class="safety-strip">
+          <div><h3>Natrafiłeś na treść, która może wprowadzać w błąd?</h3><p>Ośrodek Analizy Dezinformacji NASK udostępnia formularz zgłaszania materiałów z internetu i mediów społecznościowych.</p></div>
+          <a class="button button-primary" href="https://oad.nask.pl/zglos-dezinformacje" target="_blank" rel="noopener noreferrer">Zgłoś do NASK ↗</a>
+        </div>
+        <div class="safety-strip" style="margin-top:12px">
+          <div><h3>Otrzymałeś podejrzany SMS lub link do fałszywej strony?</h3><p>To może być incydent cyberbezpieczeństwa. CERT Polska przyjmuje zgłoszenia przez oficjalne kanały; podejrzane SMS-y można przekazać na numer 8080.</p></div>
+          <a class="button button-secondary" href="https://incydent.cert.pl/" target="_blank" rel="noopener noreferrer">Zgłoś do CERT Polska ↗</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="autor">
+      <div class="container">
+        <div class="author-card">
+          <div><span class="eyebrow">Autor projektu</span><h3>Damian Kita</h3><p>Projekt informacyjno-edukacyjny poświęcony świadomemu korzystaniu z informacji i przeciwdziałaniu dezinformacji.</p></div>
+          <a class="author-link" href="https://linktr.ee/kitadamian" target="_blank" rel="noopener noreferrer">Poznaj autora <span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <div class="footer-copy">
+        <a class="brand" href="#top"><span class="brand-mark">F/C</span><span>FAKT <em>/ CHECK</em></span></a>
+        <p>Autorski projekt edukacyjny Damiana Kity. Serwis nie jest instytucją państwową, redakcją ani oficjalnym narzędziem NASK, CERT Polska lub Komisji Europejskiej.</p>
+        <p>Wersja demonstracyjna działa w przeglądarce. Nie pobiera automatycznie treści stron ani nie potwierdza prawdziwości wiadomości. Porównywanie odbywa się lokalnie na tekstach wklejonych przez użytkownika.</p>
+        <p>Źródła i odnośniki mogą ulec zmianie. Przed podjęciem ważnych decyzji sprawdź aktualność informacji na stronie właściwej instytucji.</p>
+      </div>
+      <div class="footer-links"><a href="#weryfikator">Weryfikator</a><a href="#porownaj">Porównywarka</a><a href="#zrodla">Źródła</a><a href="#autor">Autor</a></div>
+    </div>
+  </footer>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      'use strict';
+      const $ = (selector) => document.querySelector(selector);
+      const toast = (message) => {
+        const node = $('#toast');
+        node.textContent = message;
+        node.classList.add('visible');
+        window.clearTimeout(toast.timer);
+        toast.timer = window.setTimeout(() => node.classList.remove('visible'), 2600);
+      };
+      const escapeHTML = (value) => String(value).replace(/[&<>"']/g, (char) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+
+      // Motyw i rozmiar tekstu są zapamiętywane wyłącznie w przeglądarce użytkownika.
+      const savedTheme = localStorage.getItem('factcheck-theme');
+      if (savedTheme === 'dark') document.documentElement.dataset.theme = 'dark';
+      const updateThemeButton = () => {
+        const dark = document.documentElement.dataset.theme === 'dark';
+        $('#themeButton').textContent = dark ? '☀' : '☾';
+        $('#themeButton').setAttribute('aria-label', dark ? 'Włącz tryb jasny' : 'Włącz tryb ciemny');
+        document.querySelector('meta[name="theme-color"]').setAttribute('content', dark ? '#0c1422' : '#f4f7fb');
+      };
+      updateThemeButton();
+      $('#themeButton').addEventListener('click', () => {
+        const dark = document.documentElement.dataset.theme !== 'dark';
+        document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+        localStorage.setItem('factcheck-theme', dark ? 'dark' : 'light');
+        updateThemeButton();
+      });
+      const savedSize = localStorage.getItem('factcheck-font-size');
+      if (savedSize === 'large') document.body.classList.add('large-text');
+      if (savedSize === 'xlarge') document.body.classList.add('xlarge-text');
+      const updateFontButton = () => {
+        const body = document.body;
+        $('#fontButton').textContent = body.classList.contains('xlarge-text') ? 'A− Tekst' : body.classList.contains('large-text') ? 'A++ Tekst' : 'A+ Tekst';
+      };
+      updateFontButton();
+      $('#fontButton').addEventListener('click', () => {
+        const body = document.body;
+        if (!body.classList.contains('large-text') && !body.classList.contains('xlarge-text')) {
+          body.classList.add('large-text'); localStorage.setItem('factcheck-font-size', 'large');
+        } else if (body.classList.contains('large-text')) {
+          body.classList.remove('large-text'); body.classList.add('xlarge-text'); localStorage.setItem('factcheck-font-size', 'xlarge');
+        } else {
+          body.classList.remove('xlarge-text'); localStorage.removeItem('factcheck-font-size');
+        }
+        updateFontButton();
+      });
+      $('#menuButton').addEventListener('click', () => {
+        const nav = $('#mainNav');
+        const expanded = $('#menuButton').getAttribute('aria-expanded') === 'true';
+        $('#menuButton').setAttribute('aria-expanded', String(!expanded));
+        $('#menuButton').setAttribute('aria-label', expanded ? 'Otwórz menu' : 'Zamknij menu');
+        nav.classList.toggle('open', !expanded);
+      });
+      $('#mainNav').querySelectorAll('a').forEach((link) => link.addEventListener('click', () => {
+        $('#mainNav').classList.remove('open'); $('#menuButton').setAttribute('aria-expanded', 'false');
+      }));
+
+      const topicDomains = {
+        statystyki: 'site:stat.gov.pl OR site:ec.europa.eu/eurostat',
+        prawo: 'site:isap.sejm.gov.pl OR site:eur-lex.europa.eu OR site:gov.pl',
+        zdrowie: 'site:gov.pl OR site:who.int OR site:ecdc.europa.eu',
+        bezpieczeństwo: 'site:gov.pl OR site:nask.pl OR site:policja.pl OR site:rcb.gov.pl'
+      };
+      $('#claimForm').addEventListener('submit', (event) => {
+        event.preventDefault();
+        const claim = $('#claimInput').value.trim();
+        if (claim.length < 5) { toast('Wpisz nieco dłuższą treść do sprawdzenia.'); $('#claimInput').focus(); return; }
+        renderClaimSearch(claim, '');
+      });
+      document.querySelectorAll('.topic-chip').forEach((button) => button.addEventListener('click', () => {
+        const claim = $('#claimInput').value.trim();
+        if (!claim) { $('#claimInput').focus(); toast('Najpierw wpisz treść, którą chcesz sprawdzić.'); return; }
+        renderClaimSearch(claim, topicDomains[button.dataset.topic] || '');
+      }));
+      function renderClaimSearch(claim, topicFilter) {
+        const query = topicFilter ? `${topicFilter} "${claim}"` : `"${claim}"`;
+        const officialQuery = `${topicFilter || 'site:gov.pl OR site:nask.pl OR site:stat.gov.pl OR site:europa.eu OR site:who.int'} "${claim}"`;
+        const links = [
+          ['Szukaj w całym internecie', `https://www.google.com/search?q=${encodeURIComponent(query)}`],
+          ['Szukaj w źródłach instytucjonalnych', `https://www.google.com/search?q=${encodeURIComponent(officialQuery)}`],
+          ['Sprawdź w Demagogu', `https://www.google.com/search?q=${encodeURIComponent(`site:demagog.org.pl ${claim}`)}`],
+          ['Szukaj w DuckDuckGo', `https://duckduckgo.com/?q=${encodeURIComponent(claim)}`]
+        ];
+        $('#claimSearchLinks').innerHTML = links.map(([label, url]) => `<a href="${escapeHTML(url)}" target="_blank" rel="noopener noreferrer">${escapeHTML(label)} ↗</a>`).join('');
+        $('#claimFeedback').textContent = `Wpisane twierdzenie: „${claim}”. Sprawdź, czy wyniki prowadzą do źródeł pierwotnych, aktualnych dokumentów lub niezależnych analiz. Wynik wyszukiwarki nie jest werdyktem.`;
+        $('#claimResult').hidden = false;
+        $('#claimResult').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+
+      const knownHosts = [
+        { host: 'gov.pl', label: 'portal administracji publicznej' },
+        { host: 'stat.gov.pl', label: 'Główny Urząd Statystyczny' },
+        { host: 'nask.pl', label: 'NASK — państwowy instytut badawczy' },
+        { host: 'eur-lex.europa.eu', label: 'prawo Unii Europejskiej' },
+        { host: 'europa.eu', label: 'instytucje Unii Europejskiej' },
+        { host: 'who.int', label: 'Światowa Organizacja Zdrowia' },
+        { host: 'ecdc.europa.eu', label: 'Europejskie Centrum ds. Zapobiegania i Kontroli Chorób' },
+        { host: 'demagog.org.pl', label: 'niezależna organizacja fact-checkingowa' },
+        { host: 'cert.pl', label: 'CERT Polska — cyberbezpieczeństwo' },
+        { host: 'policja.pl', label: 'Policja' }
+      ];
+      function inspectUrl(raw) {
+        if (!raw.trim()) return { text: 'Nie podano adresu strony.', severity: 'warning', host: '' };
+        try {
+          const parsed = new URL(raw.trim());
+          if (!['http:', 'https:'].includes(parsed.protocol)) return { text: 'Nietypowy protokół adresu — sprawdź link przed otwarciem.', severity: 'warning', host: parsed.hostname };
+          const host = parsed.hostname.toLowerCase().replace(/^www\./, '');
+          const match = knownHosts.find((item) => host === item.host || host.endsWith('.' + item.host));
+          const protocolNote = parsed.protocol === 'http:' ? ' Adres nie używa HTTPS.' : '';
+          if (match) return { text: `Domena należy do rozpoznanej instytucji lub organizacji (${match.label}). To nie potwierdza automatycznie treści konkretnego artykułu.${protocolNote}`, severity: parsed.protocol === 'http:' ? 'warning' : 'good', host };
+          return { text: `Domena „${host}” nie znajduje się w krótkim katalogu źródeł tego prototypu. Nie oznacza to, że strona jest niewiarygodna — sprawdź wydawcę, autora i dokumenty źródłowe.${protocolNote}`, severity: 'warning', host };
+        } catch (_error) {
+          return { text: 'Nie udało się odczytać adresu. Sprawdź, czy link jest kompletny i zaczyna się od https://.', severity: 'warning', host: '' };
+        }
+      }
+      const stopwords = new Set(('a aby albo ale aż bardziej bez bo być by była było były będzie ci co czy dla do dokąd gdzie go ich ile im inna inne inny i ja jak jaka jakie jaki jako jego jej jest jeszcze już każdy kiedy kto która które który ku lub ma mi mnie na nad nam nas nie nim niż no o od oraz ona one oni ono po pod ponieważ przez przy sama sam sami się są ta tak takie taki tam te tego tej ten to tu w tym tych tylko także u w we więc wśród z za ze że został zostały wynika wynikało według może mogą ma mieć miał miała mieć').split(/\s+/));
+      function tokens(text) {
+        return (text || '').toLocaleLowerCase('pl-PL').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+          .replace(/https?:\/\/\S+/g, ' ').replace(/[^a-z0-9%]+/g, ' ').split(/\s+/)
+          .filter((word) => word.length > 2 && !stopwords.has(word));
+      }
+      function jaccard(textA, textB) {
+        const a = new Set(tokens(textA)); const b = new Set(tokens(textB));
+        if (!a.size || !b.size) return null;
+        let intersection = 0; a.forEach((word) => { if (b.has(word)) intersection++; });
+        const union = new Set([...a, ...b]).size;
+        return union ? intersection / union : null;
+      }
+      function formatSimilarity(value) {
+        if (value === null) return '—';
+        return `${Math.round(value * 100)}%`;
+      }
+      function textSimilarityLabel(value) {
+        if (value === null) return 'Brak wystarczających danych tekstowych';
+        if (value >= .65) return 'Duże podobieństwo słownictwa';
+        if (value >= .35) return 'Umiarkowane podobieństwo słownictwa';
+        return 'Niskie podobieństwo słownictwa';
+      }
+      function urlCount(text) { return ((text || '').match(/https?:\/\/[^\s)\]]+/gi) || []).length; }
+      function hasSensationalLanguage(text) {
+        const terms = ['szok', 'sensacja', 'ukrywaja', 'ukrywają', 'pilne', 'zobacz koniecznie', 'media milcza', 'media milczą', 'tego ci nie powiedza', 'tego ci nie powiedzą', 'udostepnij', 'udostępnij', 'natychmiast'];
+        const lower = (text || '').toLocaleLowerCase('pl-PL');
+        return terms.filter((term) => lower.includes(term));
+      }
+      function makeFinding(message, warning = false) {
+        return `<div class="finding${warning ? ' warning' : ''}"><span class="finding-icon" aria-hidden="true">${warning ? '!' : '✓'}</span><span>${escapeHTML(message)}</span></div>`;
+      }
+      let latestSummary = '';
+      $('#compareForm').addEventListener('submit', (event) => {
+        event.preventDefault();
+        const a = { url: $('#urlA').value.trim(), title: $('#titleA').value.trim(), date: $('#dateA').value, author: $('#authorA').value.trim(), text: $('#textA').value.trim() };
+        const b = { url: $('#urlB').value.trim(), title: $('#titleB').value.trim(), date: $('#dateB').value, author: $('#authorB').value.trim(), text: $('#textB').value.trim() };
+        if (!a.title && !a.text) { toast('Uzupełnij tytuł lub treść artykułu A.'); $('#titleA').focus(); return; }
+        if (!b.title && !b.text) { toast('Uzupełnij tytuł lub treść artykułu B.'); $('#titleB').focus(); return; }
+        renderComparison(a, b);
+      });
+      function renderComparison(a, b) {
+        const titleSim = jaccard(a.title, b.title);
+        const bodySim = jaccard(a.text, b.text);
+        const dateA = a.date ? new Date(`${a.date}T12:00:00`) : null;
+        const dateB = b.date ? new Date(`${b.date}T12:00:00`) : null;
+        const dateDiff = dateA && dateB ? Math.round(Math.abs(dateA - dateB) / 86400000) : null;
+        const urlA = inspectUrl(a.url); const urlB = inspectUrl(b.url);
+        const citationsA = urlCount(a.text); const citationsB = urlCount(b.text);
+        const sensationalA = hasSensationalLanguage(`${a.title} ${a.text}`);
+        const sensationalB = hasSensationalLanguage(`${b.title} ${b.text}`);
+        const metric = (value, label) => `<div class="metric"><span class="metric-value">${escapeHTML(value)}</span><span class="metric-label">${escapeHTML(label)}</span></div>`;
+        $('#comparisonMetrics').innerHTML = metric(formatSimilarity(titleSim), 'Podobieństwo tytułów') + metric(formatSimilarity(bodySim), 'Podobieństwo fragmentów') + metric(dateDiff === null ? '—' : `${dateDiff} dni`, 'Różnica dat publikacji');
+        const findings = [];
+        findings.push(makeFinding(`Tytuły: ${textSimilarityLabel(titleSim)}.`));
+        findings.push(makeFinding(`Treść: ${textSimilarityLabel(bodySim)}. Wynik opiera się na wspólnych słowach po odfiltrowaniu części popularnych wyrazów.`));
+        findings.push(makeFinding(`Artykuł A — ${urlA.text}`, urlA.severity === 'warning'));
+        findings.push(makeFinding(`Artykuł B — ${urlB.text}`, urlB.severity === 'warning'));
+        if (a.date && b.date) {
+          findings.push(makeFinding(dateDiff === 0 ? 'Oba artykuły mają tę samą podaną datę publikacji.' : `Daty publikacji różnią się o ${dateDiff} dni. Sprawdź, czy oba teksty opisują ten sam etap wydarzenia.`, dateDiff > 30));
+        } else findings.push(makeFinding('Brakuje daty co najmniej jednej publikacji. Wiek informacji może zmieniać jej znaczenie.', true));
+        if (urlA.host && urlB.host && urlA.host === urlB.host) findings.push(makeFinding('Oba linki prowadzą do tej samej domeny. Nie są to dwa niezależne źródła.', true));
+        if (a.author && b.author && a.author.toLocaleLowerCase() === b.author.toLocaleLowerCase()) findings.push(makeFinding('W obu polach autora podano tę samą nazwę. Sprawdź, czy teksty nie są przedrukiem lub aktualizacją.', true));
+        findings.push(makeFinding(`Wklejone fragmenty zawierają wykryte odnośniki: A — ${citationsA}, B — ${citationsB}. Sama liczba linków nie świadczy o jakości źródeł.`));
+        if (sensationalA.length || sensationalB.length) findings.push(makeFinding(`W tytułach lub tekstach wykryto sformułowania mogące budować sensację: ${[...new Set([...sensationalA, ...sensationalB])].join(', ')}. To sygnał do uważnego sprawdzenia, nie dowód manipulacji.`, true));
+        else findings.push(makeFinding('Nie wykryto wybranych zwrotów sensacyjnych. Nie oznacza to, że tekst jest wolny od manipulacji.'));
+        $('#comparisonFindings').innerHTML = findings.join('');
+        latestSummary = [
+          'FAKT / CHECK — PODSUMOWANIE PORÓWNANIA',
+          `Artykuł A: ${a.title || '(bez tytułu)'} | ${a.url || '(brak linku)'} | ${a.date || '(brak daty)'}`,
+          `Artykuł B: ${b.title || '(bez tytułu)'} | ${b.url || '(brak linku)'} | ${b.date || '(brak daty)'}`,
+          `Podobieństwo tytułów: ${formatSimilarity(titleSim)}`,
+          `Podobieństwo fragmentów: ${formatSimilarity(bodySim)}`,
+          `Różnica dat: ${dateDiff === null ? 'brak danych' : `${dateDiff} dni`}`,
+          'Uwaga: analiza porównuje słownictwo i podstawowe metadane. Nie weryfikuje prawdziwości informacji.'
+        ].join('\n');
+        $('#compareResult').hidden = false;
+        $('#compareResult').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+      $('#copySummary').addEventListener('click', async () => {
+        if (!latestSummary) return;
+        try {
+          await navigator.clipboard.writeText(latestSummary);
+          toast('Podsumowanie skopiowano.');
+        } catch (_error) {
+          const field = document.createElement('textarea');
+          field.value = latestSummary; document.body.appendChild(field); field.select();
+          const copied = document.execCommand('copy'); field.remove();
+          toast(copied ? 'Podsumowanie skopiowano.' : 'Nie udało się skopiować podsumowania.');
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
